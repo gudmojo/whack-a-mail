@@ -178,6 +178,37 @@ code {
   animation: spin 0.9s linear infinite;
 }
 
+/* Two icon buttons joined into one control; the pressed one is the current view. */
+.view-switcher {
+  display: flex;
+}
+
+.view-switcher .icon-button {
+  position: relative;
+  border-radius: 0;
+}
+
+.view-switcher .icon-button:first-child {
+  border-radius: 9px 0 0 9px;
+}
+
+.view-switcher .icon-button:last-child {
+  margin-left: -1px;
+  border-radius: 0 9px 9px 0;
+}
+
+/* The two buttons share a border; lift the lit one so its whole outline shows. */
+.view-switcher .icon-button:hover,
+.view-switcher .icon-button.is-active {
+  z-index: 1;
+}
+
+.icon-button.is-active {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  background: rgb(25 240 255 / 0.12);
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -433,12 +464,15 @@ code {
 }
 
 .email-row.is-unread .email-sender,
-.email-row.is-unread .email-subject {
+.email-row.is-unread .email-subject,
+.email-tile.is-unread .email-sender,
+.email-tile.is-unread .email-subject {
   font-weight: 650;
   color: #fff;
 }
 
-.email-row.is-unread .email-date {
+.email-row.is-unread .email-date,
+.email-tile.is-unread .email-date {
   color: var(--cyan);
 }
 
@@ -468,6 +502,95 @@ code {
 .whack-target:hover .email-date,
 .whack-target:focus-visible .email-date {
   visibility: hidden;
+}
+
+/* ── Inbox tiles ───────────────────────────────────────────────────────── */
+
+.inbox-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 12px 14px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+/*
+ * Every tile is the same height whatever its text, so removing one moves the others along by
+ * exactly one place and the next email lands under the pointer, as in the list.
+ */
+.email-tile {
+  position: relative;
+  height: 134px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(19 16 42 / 0.72);
+  overflow: hidden;
+}
+
+.email-tile:has(.whack-target:hover),
+.email-tile:has(.whack-target:focus-visible) {
+  border-color: var(--danger);
+}
+
+.email-tile .star-button {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+}
+
+.email-tile .whack-target {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px 14px 10px;
+  border-left: 0;
+}
+
+.email-tile .whack-target:hover,
+.email-tile .whack-target:focus-visible {
+  background: linear-gradient(160deg, rgb(255 49 88 / 0.22), rgb(255 49 88 / 0.05) 70%);
+}
+
+.email-tile .email-sender {
+  width: auto;
+  padding-left: 30px; /* clear of the star */
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.email-tile .email-subject {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 14.5px;
+  line-height: 1.32;
+}
+
+.email-tile .email-date {
+  min-width: 0;
+  margin-top: auto;
+  text-align: left;
+}
+
+/* The chip sits beside the date here, not over it, so the date can stay. */
+.email-tile .whack-target:hover .email-date,
+.email-tile .whack-target:focus-visible .email-date {
+  visibility: visible;
+}
+
+.email-tile .whack-chip {
+  top: auto;
+  right: 10px;
+  bottom: 9px;
+  translate: none;
 }
 
 .new-mail-pill {

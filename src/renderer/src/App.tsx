@@ -7,7 +7,9 @@ import { InboxList } from './components/InboxList';
 import { SetupScreen } from './components/SetupScreen';
 import { StatusBar } from './components/StatusBar';
 import { Toasts } from './components/Toasts';
+import { ViewSwitcher } from './components/ViewSwitcher';
 import { accountColor } from './lib/format';
+import { readViewMode, saveViewMode, type ViewMode, type ViewModeStorage } from './lib/view-mode';
 import { appReducer, initialState, type LoadMode } from './state/app-state';
 
 /** Top the list up in the background once this few rows are left. */
@@ -33,8 +35,15 @@ function useNow(intervalMs = 30_000): number {
   return now;
 }
 
-export function App({ api }: { api: WhackApi }) {
+interface AppProps {
+  api: WhackApi;
+  /** Where the list/tiles choice is kept between launches. Without it the choice lasts for the session. */
+  storage?: ViewModeStorage;
+}
+
+export function App({ api, storage }: AppProps) {
   const [state, dispatch] = useReducer(appReducer, initialState);
+  const [viewMode, setViewMode] = useState<ViewMode>(() => readViewMode(storage));
   const [bursts, setBursts] = useState<Burst[]>([]);
   const nextBurstId = useRef(1);
   const now = useNow();
@@ -160,6 +169,14 @@ export function App({ api }: { api: WhackApi }) {
   const star = useCallback((email: EmailSummary, at: Point) => act(email, 'star', at), [act]);
   const dismissToast = useCallback((id: number) => dispatch({ type: 'toast/dismiss', id }), []);
 
+  const changeView = useCallback(
+    (mode: ViewMode) => {
+      setViewMode(mode);
+      saveViewMode(storage, mode);
+    },
+    [storage],
+  );
+
   if (!state.booted) {
     return (
       <div className="app">
@@ -194,6 +211,7 @@ export function App({ api }: { api: WhackApi }) {
               >
                 <RefreshIcon />
               </button>
+              <ViewSwitcher mode={viewMode} onChange={changeView} />
               <AccountSwitcher
                 accounts={state.accounts}
                 activeAccountId={activeId}
@@ -212,6 +230,7 @@ export function App({ api }: { api: WhackApi }) {
           {inbox && (
             <InboxList
               inbox={inbox}
+              view={viewMode}
               now={now}
               onWhack={whack}
               onStar={star}

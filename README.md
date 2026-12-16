@@ -6,6 +6,7 @@ from your inbox.**
 ![The inbox: a list of emails on a dark neon interface](docs/images/inbox.png)
 
 - The main screen is a list of your inbox: sender, subject, preview text, date and time.
+  A button next to refresh switches it to a grid of tiles, one per email.
 - **Single-click anywhere on an email to whack it.** The `INBOX` label is removed and a
   `whacked` label is added. Nothing is deleted.
 - **Click the star in front of an email to star it.** Starred emails are hidden from the list.

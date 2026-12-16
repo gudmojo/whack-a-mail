@@ -5,6 +5,6 @@ import './styles/app.css';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <App api={window.whack} />
+    <App api={window.whack} storage={window.localStorage} />
   </StrictMode>,
 );

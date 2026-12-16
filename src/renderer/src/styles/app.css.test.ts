@@ -26,6 +26,16 @@ describe('destructive affordance in the stylesheet', () => {
     expect(hover).toContain('var(--danger)');
   });
 
+  it('turns a tile danger-red on hover and focus, and keeps every tile the same height', () => {
+    const hover =
+      /\.email-tile:has\(\.whack-target:hover\),\s*\.email-tile:has\(\.whack-target:focus-visible\)\s*{([^}]*)}/.exec(
+        css,
+      )?.[1] ?? '';
+    expect(hover).toContain('var(--danger)');
+    // A fixed height: a long subject must not make a tile, and so its whole grid row, taller.
+    expect(rule('.email-tile')).toMatch(/[^-]height:\s*\d+px/);
+  });
+
   it('respects reduced-motion preferences', () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
   });

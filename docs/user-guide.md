@@ -7,6 +7,7 @@ your mail.
 - [Installing the app](#installing-the-app)
 - [First run](#first-run)
 - [The inbox](#the-inbox)
+- [List and tiles](#list-and-tiles)
 - [Whacking an email](#whacking-an-email)
 - [Starring an email](#starring-an-email)
 - [Undoing](#undoing)
@@ -82,6 +83,21 @@ being sent to Gmail, and how many emails you have whacked and starred since open
 Emails are listed individually. A conversation with three messages in the inbox is three rows.
 
 Whack-a-Mail does not open emails. It is for clearing, not reading: read in Gmail, clear here.
+
+## List and tiles
+
+The two buttons next to **⟳** switch between two layouts of the same emails:
+
+- **List view** (☰) is one line per email, as described above.
+- **Tile view** (▦) is a grid with one tile per email. A tile shows the sender, the subject on
+  up to three lines, and the date and time. It has no preview text. The star is in the tile's
+  top left corner; the rest of the tile is the whack target.
+
+Whacking and starring work the same in both. In the tile view the tiles after the one you
+clicked each move along one place, so the next email is under the pointer again. The number of
+columns follows the width of the window.
+
+The app opens in the layout you used last.
 
 ## Whacking an email
 
@@ -181,6 +197,9 @@ Label changes are sent to Gmail in the background by a worker, a few at a time.
   secret, encrypted with a key held in your macOS Keychain.
 - `pending-label-jobs.json` — changes not yet confirmed by Gmail (account, message id, and
   whether it is a whack or a star).
+
+The same folder holds the app's browser storage, which keeps one setting: whether you last
+used the list or the tile view.
 
 No email content is stored on disk. The list is fetched from Gmail each time.
 

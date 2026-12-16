@@ -16,7 +16,7 @@ interface EmailRowProps {
 }
 
 /** Where the click landed; keyboard activation has no pointer position, so use the element's centre. */
-function clickPoint(event: MouseEvent<HTMLElement>): Point {
+export function clickPoint(event: MouseEvent<HTMLElement>): Point {
   if (event.detail > 0) return { x: event.clientX, y: event.clientY };
   const box = event.currentTarget.getBoundingClientRect();
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };

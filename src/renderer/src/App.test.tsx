@@ -235,6 +235,106 @@ describe('starring', () => {
   });
 });
 
+describe('tile view', () => {
+  const tiles = (): HTMLElement[] => screen.queryAllByTestId('email-tile');
+  const viewButton = (name: 'List view' | 'Tile view'): HTMLElement => screen.getByRole('button', { name });
+
+  function memoryStorage() {
+    const data = new Map<string, string>();
+    return {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => void data.set(key, value),
+    };
+  }
+
+  it('offers list and tile buttons right after the refresh button, starting with the list', async () => {
+    renderApp(threeEmails());
+    await screen.findByText('Alpha');
+
+    const switcher = screen.getByRole('group', { name: 'View' });
+    expect(screen.getByRole('button', { name: 'Refresh inbox' }).nextElementSibling).toBe(switcher);
+    expect(
+      within(switcher)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['List view', 'Tile view']);
+    expect(viewButton('List view')).toHaveAttribute('aria-pressed', 'true');
+    expect(viewButton('Tile view')).toHaveAttribute('aria-pressed', 'false');
+    expect(rows()).toHaveLength(3);
+    expect(tiles()).toHaveLength(0);
+  });
+
+  it('shows one tile per email, in the same order, with sender, subject and date/time', async () => {
+    const fake = renderApp(threeEmails());
+    await screen.findByText('Alpha');
+
+    fireEvent.click(viewButton('Tile view'));
+
+    expect(viewButton('Tile view')).toHaveAttribute('aria-pressed', 'true');
+    expect(viewButton('List view')).toHaveAttribute('aria-pressed', 'false');
+    expect(rows()).toHaveLength(0);
+    expect(tiles().map((tile) => tile.dataset.messageId)).toEqual(['alpha', 'beta', 'gamma']);
+
+    const first = tiles()[0] as HTMLElement;
+    expect(within(first).getByText(/^Sender/)).toBeInTheDocument();
+    expect(within(first).getByText('Alpha')).toBeInTheDocument();
+    expect(first.querySelector('time')?.textContent).toMatch(/\d/);
+    expect(first).toHaveClass('is-unread');
+    expect(tiles()[1]).not.toHaveClass('is-unread');
+
+    // Same emails, laid out differently: nothing was fetched again.
+    expect(fake.api.listInbox).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('visible-count')).toHaveTextContent('3 in view');
+  });
+
+  it('whacks and stars from a tile on a single click, with the same destructive marking', async () => {
+    const fake = renderApp(threeEmails());
+    await screen.findByText('Alpha');
+    fireEvent.click(viewButton('Tile view'));
+
+    expect(whackButton('Beta')).toHaveClass('whack-target');
+    expect(starButton('Beta')).not.toHaveClass('whack-target');
+    expect(within(whackButton('Beta')).getByText('Whack')).toHaveClass('whack-chip');
+
+    fireEvent.click(whackButton('Beta'));
+    expect(tiles().map((tile) => tile.dataset.messageId)).toEqual(['alpha', 'gamma']);
+
+    fireEvent.click(starButton('Gamma'));
+    expect(tiles().map((tile) => tile.dataset.messageId)).toEqual(['alpha']);
+
+    expect(fake.api.applyLabelAction.mock.calls.map(([job]) => `${job.action}:${job.messageId}`)).toEqual([
+      'whack:beta',
+      'star:gamma',
+    ]);
+  });
+
+  it('goes back to the list with the remaining emails', async () => {
+    renderApp(threeEmails());
+    await screen.findByText('Alpha');
+    fireEvent.click(viewButton('Tile view'));
+    fireEvent.click(whackButton('Alpha'));
+
+    fireEvent.click(viewButton('List view'));
+
+    expect(tiles()).toHaveLength(0);
+    expect(rows().map((row) => row.dataset.messageId)).toEqual(['beta', 'gamma']);
+  });
+
+  it('remembers the chosen view for the next launch', async () => {
+    const storage = memoryStorage();
+    const first = render(<App api={createFakeApi(threeEmails()).api} storage={storage} />);
+    await screen.findByText('Alpha');
+    fireEvent.click(viewButton('Tile view'));
+    first.unmount();
+
+    render(<App api={createFakeApi(threeEmails()).api} storage={storage} />);
+    await screen.findByText('Alpha');
+
+    expect(tiles()).toHaveLength(3);
+    expect(viewButton('Tile view')).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
 describe('refreshing and refilling', () => {
   it('reloads the inbox from the refresh button and from the application menu', async () => {
     const fake = renderApp(threeEmails());

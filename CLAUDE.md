@@ -54,6 +54,8 @@ src/renderer/src                src/preload      src/main                       
 - `src/renderer/src/state/app-state.ts` — the reducer. Optimistic removal, limbo, restore on
   failure and the no-shift rule all live here.
 - `src/renderer/src/App.tsx` — wires the reducer to the API; components are presentational.
+  It also holds the list/tiles choice, kept in the injected `storage` (`localStorage` in the
+  app); both layouts render the same `inbox.emails`.
 
 ## Rules that must keep holding
 
@@ -88,7 +90,8 @@ src/renderer/src                src/preload      src/main                       
 - Renderer tests render `<App api={fake.api} />` with `createFakeApi` from
   `src/renderer/src/test/fake-api.ts`, and query by role and accessible name.
   Rows are found as buttons named `Whack email from <sender>: <subject>` and
-  `Star email from <sender>: <subject>`.
+  `Star email from <sender>: <subject>`. Tiles (the other layout, `EmailTile`) use the same
+  two names; switch to them with the `Tile view` button.
 - "Disappears immediately" is asserted synchronously after `fireEvent.click`, with no `await`.
 - Time-dependent code takes a clock or uses Vitest fake timers
   (`label-processor.test.ts` is the model).

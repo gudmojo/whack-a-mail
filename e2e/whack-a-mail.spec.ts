@@ -13,6 +13,7 @@ import {
   newUserDataDir,
   rows,
   starButton,
+  tiles,
   whackTarget,
   type RunningApp,
 } from './harness';
@@ -207,6 +208,42 @@ test('the active account is remembered across restarts', async () => {
   const second = await start([], first.userDataDir);
   await expect(second.page.getByRole('button', { name: `Account: ${BOB}` })).toBeVisible();
   await expect(rows(second.page).first()).toContainText('Quarterly numbers');
+});
+
+test('the tile view shows the inbox as a grid, whacks on a single click and is remembered across restarts', async () => {
+  const first = await start([ADA]);
+  await expect(rows(first.page)).toHaveCount(3);
+
+  await first.page.getByRole('button', { name: 'Tile view' }).click();
+
+  await expect(tiles(first.page)).toHaveCount(3);
+  await expect(rows(first.page)).toHaveCount(0);
+  await expect(tiles(first.page).first()).toContainText('Jane Doe');
+  await expect(tiles(first.page).first()).toContainText('Lunch on Friday?');
+
+  // A grid, not a column: the second tile sits beside the first, and they are the same size.
+  const a = await tiles(first.page).nth(0).boundingBox();
+  const b = await tiles(first.page).nth(1).boundingBox();
+  if (!a || !b) throw new Error('tiles are not laid out');
+  expect(b.y).toBe(a.y);
+  expect(b.x).toBeGreaterThanOrEqual(a.x + a.width);
+  expect({ width: b.width, height: b.height }).toEqual({ width: a.width, height: a.height });
+
+  await whackTarget(first.page, 'Lunch on Friday?').hover();
+  await expect(whackTarget(first.page, 'Lunch on Friday?').getByText('Whack', { exact: true })).toBeVisible();
+  await first.page.screenshot({ path: 'test-results/screenshots/tiles-hover.png' });
+
+  await whackTarget(first.page, 'Build passed').click();
+  await expect(tiles(first.page)).toHaveCount(2, { timeout: 500 });
+  await expect.poll(() => server.labelNames(ADA, 'a2'), { timeout: 10_000 }).toEqual(['UNREAD', 'whacked']);
+  await first.app.close();
+
+  const second = await start([], first.userDataDir);
+  await expect(tiles(second.page)).toHaveCount(2);
+  await expect(second.page.getByRole('button', { name: 'Tile view' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });
 
 test('first run: save an OAuth client, sign in, then add a second account', async () => {

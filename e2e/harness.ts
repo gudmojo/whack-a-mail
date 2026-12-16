@@ -46,6 +46,9 @@ export async function launchApp(
 
 export const rows = (page: Page): Locator => page.getByTestId('email-row');
 
+/** The same emails when the tile view is on. */
+export const tiles = (page: Page): Locator => page.getByTestId('email-tile');
+
 export const whackTarget = (page: Page, subject: string): Locator =>
   page.getByRole('button', { name: new RegExp(`^Whack email from .+: ${escapeRegExp(subject)}$`) });
 

@@ -1,9 +1,12 @@
 import type { EmailSummary } from '../../../shared/types';
 import type { InboxState } from '../state/app-state';
+import type { ViewMode } from '../lib/view-mode';
 import { EmailRow, type Point } from './EmailRow';
+import { EmailTile } from './EmailTile';
 
 interface InboxListProps {
   inbox: InboxState;
+  view: ViewMode;
   now: number;
   onWhack(email: EmailSummary, at: Point): void;
   onStar(email: EmailSummary, at: Point): void;
@@ -11,7 +14,7 @@ interface InboxListProps {
   onSignInAgain(): void;
 }
 
-export function InboxList({ inbox, now, onWhack, onStar, onRefresh, onSignInAgain }: InboxListProps) {
+export function InboxList({ inbox, view, now, onWhack, onStar, onRefresh, onSignInAgain }: InboxListProps) {
   if (inbox.status === 'idle' || inbox.status === 'loading') {
     return (
       <div className="inbox-state" role="status">
@@ -53,6 +56,12 @@ export function InboxList({ inbox, now, onWhack, onStar, onRefresh, onSignInAgai
             {inbox.hasMore ? 'Fetching the next batch…' : 'Nothing left to whack.'}
           </p>
         </div>
+      ) : view === 'tiles' ? (
+        <ul className="inbox-tiles" aria-label="Inbox">
+          {inbox.emails.map((email) => (
+            <EmailTile key={email.id} email={email} now={now} onWhack={onWhack} onStar={onStar} />
+          ))}
+        </ul>
       ) : (
         <ul className="inbox-list" aria-label="Inbox">
           {inbox.emails.map((email) => (
